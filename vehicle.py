@@ -1,0 +1,168 @@
+def validate_fuel_consumption(method):
+    """
+    Декоратор для проверки условий перед расчётом расхода топлива.
+    Проверяет, что время или расстояние неотрицательны и достаточно топлива.
+    """
+    def wrapper(self, value):
+        # вызов метода: method(self, value)        
+        if value < 0:
+            print('Ошибка: введённое значение отрицательно')
+            return None
+        else:
+            func = method(self, value)
+            fuel_level = self._current_fuel_level - func
+            if fuel_level > 0:
+                self._current_fuel_level = fuel_level
+                return func
+            else:
+                print('Ошибка: недостаточно топлива')
+
+    return wrapper
+
+
+class Vehicle:
+    """
+    Базовый класс для транспортных средств.
+    """
+    def __init__(self, name, fuel_tank_capacity):
+        '''
+        Инициализировать объект транспортного средства
+         с заданными характеристиками.
+        '''
+        self._name = name
+        # Вместимость топливного бака
+        self._fuel_tank_capacity = fuel_tank_capacity
+        # Текущий уровень топлива
+        self._current_fuel_level = fuel_tank_capacity
+
+
+
+    def refuel(self, amount):
+        """
+        Заправить транспортное средство 
+        на указанное количество топлива.
+        """
+        if amount <= 0:
+            print('Ошибка: количество топлива должно быть положительным.')
+        elif (self._current_fuel_level + amount) > self._fuel_tank_capacity:
+            print('Ошибка: превышение вместимости топливного бака.')
+        else:
+            self._current_fuel_level += amount
+            print(f'Заправлено {amount} л. '
+                  f'Текущий уровень: {self._current_fuel_level} л.')
+
+
+    def display_info(self):
+        """
+        Отображает основную информацию о транспортном средстве.
+        """
+        print(f'Название: {self._name}, '
+              f'Вместимость бака: {self._fuel_tank_capacity} л, '
+              f'Текущий уровень топлива: {self._current_fuel_level} л.')
+
+
+class Car(Vehicle):
+    """
+    Класс для представления автомобиля.
+    Наследует от Vehicle.
+    """
+    def __init__(
+            self, 
+            name, 
+            fuel_tank_capacity,
+            fuel_consumption_per_100km
+            ):
+        super().__init__(name, fuel_tank_capacity)
+        # Расход топлива на 100 км
+        self._fuel_consumption_per_100km = fuel_consumption_per_100km
+    @validate_fuel_consumption
+    def calculate_fuel_consumption(self, distance):
+        '''
+        Рассчитывает расход топлива для поездки 
+        на автомобиле на заданное расстояние.
+        '''
+        fuel_consumption = (
+            (distance/100) * 
+            self._fuel_consumption_per_100km
+            )
+        print(f"Расход на {distance} км: {fuel_consumption:.2f} л.")
+        return fuel_consumption
+
+
+
+class Airplane(Vehicle):
+    """
+    Класс для представления самолёта.
+    Наследует от Vehicle.
+    """
+    def __init__(
+            self, 
+            name, 
+            fuel_tank_capacity,
+            fuel_consumption_per_hour
+            ):
+        super().__init__(name, fuel_tank_capacity)
+        # Расход топлива за 1 час
+        self._fuel_consumption_per_hour = fuel_consumption_per_hour
+    @validate_fuel_consumption
+    def calculate_fuel_consumption(self, flight_time):
+        '''
+        Рассчитать расход топлива для 
+        полёта самолёта за заданное время.
+        '''
+        fuel_consumption = (
+            flight_time * self._fuel_consumption_per_hour
+            )
+        print(f'Расход за {flight_time} ч: '
+            f'{fuel_consumption:.2f} л.')
+        return fuel_consumption
+
+
+
+class Boat(Vehicle):
+    """
+    Класс для представления катера.
+    Наследует от Vehicle.
+    """
+    def __init__(
+            self, 
+            name, 
+            fuel_tank_capacity,
+            fuel_consumption_per_hour
+            ):
+        super().__init__(name, fuel_tank_capacity)
+        # Расход топлива за 1 час
+        self._fuel_consumption_per_hour = fuel_consumption_per_hour
+    @validate_fuel_consumption
+    def calculate_fuel_consumption(self, travel_time):
+        '''
+        Рассчитать расход топлива для путешествия 
+        на катере за заданное время.
+        '''
+        fuel_consumption = (
+            travel_time * self._fuel_consumption_per_hour
+            )
+        print(f'Расход за {travel_time} ч: '
+            f'{fuel_consumption:.2f} л.')
+        return fuel_consumption
+
+
+# Создание объектов
+car = Car("Toyota Camry", 60, 8)
+airplane = Airplane("Boeing 737", 20000, 2500)
+boat = Boat("Sea Ray", 150, 30)
+
+# Отображение информации
+car.display_info() # Название: Toyota Camry, Вместимость бака: 60 л, Текущий уровень топлива: 60 л.
+airplane.display_info() # Название: Boeing 737, Вместимость бака: 20000 л, Текущий уровень топлива: 20000 л.
+boat.display_info() # Название: Sea Ray, Вместимость бака: 150 л, Текущий уровень топлива: 150 л.
+
+# Заправка транспортных средств
+car.refuel(30) # Ошибка: превышение вместимости топливного бака.
+airplane.refuel(10000) # Ошибка: превышение вместимости топливного бака.
+boat.refuel(80) # Ошибка: превышение вместимости топливного бака.
+
+# Расчёт расхода топлива
+car.calculate_fuel_consumption(150) # Расход на 150 км: 12.00 л.
+airplane.calculate_fuel_consumption(3) # Расход за 3 ч: 7500.00 л.
+boat.calculate_fuel_consumption(2) # Расход за 2 ч: 60.00 л.
